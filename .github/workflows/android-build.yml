@@ -30,15 +30,15 @@ jobs:
           fi
           test -n "$archive" && test -f "$archive"
           if [ "$archive" = 'My-note-source.zip' ]; then
-            printf '%s  %s\n' '863feb526c793181f44642d9f0c4cc4198a3732c5c5ed31352672479562a1f8a' "$archive" | sha256sum --check --strict
+            printf '%s  %s\n' 'd3cef5a7e9a33686e3e87cf4af3d2cf146c3a41d0a6e2e4dbb4228bc44b25471' "$archive" | sha256sum --check --strict
           fi
           project="$RUNNER_TEMP/my-note-source"
           mkdir -p "$project"
           unzip -q "$archive" -d "$project"
           test -f "$project/settings.gradle.kts"
-          grep -Ex '[[:space:]]*versionCode[[:space:]]*=[[:space:]]*23[[:space:]]*' "$project/app/build.gradle.kts"
-          grep -Ex '[[:space:]]*versionName[[:space:]]*=[[:space:]]*"2[.]0[.]12"[[:space:]]*' "$project/app/build.gradle.kts"
-          grep -F 'applicationIdSuffix = ".mynote"' "$project/app/build.gradle.kts"
+          grep -Ex '[[:space:]]*versionCode[[:space:]]*=[[:space:]]*24[[:space:]]*' "$project/app/build.gradle.kts"
+          grep -Ex '[[:space:]]*versionName[[:space:]]*=[[:space:]]*"2[.]0[.]13"[[:space:]]*' "$project/app/build.gradle.kts"
+          grep -F 'applicationIdSuffix = ".mynote2013"' "$project/app/build.gradle.kts"
           test -f "$project/app/src/main/java/io/github/notepage/WordExport.kt"
           echo "NOTEPAGE_PROJECT=$project" >> "$GITHUB_ENV"
       - name: Install Android SDK 35
@@ -58,7 +58,15 @@ jobs:
           NOTEPAGE_KEY_ALIAS: ${{ secrets.NOTEPAGE_KEY_ALIAS }}
           NOTEPAGE_KEY_PASSWORD: ${{ secrets.NOTEPAGE_KEY_PASSWORD }}
         run: |
-          gradle -p "$NOTEPAGE_PROJECT" --no-daemon --no-build-cache :app:assembleDebug
+          for attempt in 1 2 3; do
+            if gradle -p "$NOTEPAGE_PROJECT" --no-daemon --max-workers=2 :app:assembleDebug; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 10
+          done
       - name: Verify package and version inside APK
         run: |
           apk="$NOTEPAGE_PROJECT/app/build/outputs/apk/debug/app-debug.apk"
@@ -67,7 +75,7 @@ jobs:
           package_info=$("$aapt" dump badging "$apk" | sed -n '/^package: /p')
           printf '%s\n' "$package_info"
           case "$package_info" in
-            *"name='io.github.notepage.mynote' versionCode='23' versionName='2.0.12'"*) ;;
+            *"name='io.github.notepage.mynote2013' versionCode='24' versionName='2.0.13'"*) ;;
             *) echo 'Unexpected APK package/version. Nothing will be uploaded.' >&2; exit 1 ;;
           esac
           mkdir -p verified-apk
