@@ -30,7 +30,7 @@ jobs:
           fi
           test -n "$archive" && test -f "$archive"
           if [ "$archive" = 'My-note-source.zip' ]; then
-            printf '%s  %s\n' '44d87962d2a6b9ab0c518dae7790ce3fd177ee19834fd34821adbce63cadca32' "$archive" | sha256sum --check --strict
+            printf '%s  %s\n' '3773ac23b513d088946d5e3b4a3f557b43a730debed190d1217309b92048359d' "$archive" | sha256sum --check --strict
           fi
           project="$RUNNER_TEMP/my-note-source"
           mkdir -p "$project"
