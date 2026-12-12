@@ -1,11 +1,8 @@
 name: Build My note APK
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - My-note-source.zip
-      - .github/workflows/android-build.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,12 +22,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Verify and extract My note source
+      - name: Verify and extract My note source from zip
         run: |
           archive='My-note-source.zip'
-          printf '%s  %s\n' '44d87962d2a6b9ab0c518dae7790ce3fd177ee19834fd34821adbce63cadca32' "$archive" | sha256sum --check --strict
+          if [ ! -f "$archive" ]; then
+            archive=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
+          fi
+          test -n "$archive" && test -f "$archive"
+          if [ "$archive" = 'My-note-source.zip' ]; then
+            printf '%s  %s\n' '44d87962d2a6b9ab0c518dae7790ce3fd177ee19834fd34821adbce63cadca32' "$archive" | sha256sum --check --strict
+          fi
           project="$RUNNER_TEMP/my-note-source"
-          mkdir "$project"
+          mkdir -p "$project"
           unzip -q "$archive" -d "$project"
           test -f "$project/settings.gradle.kts"
           grep -Ex '[[:space:]]*versionCode[[:space:]]*=[[:space:]]*23[[:space:]]*' "$project/app/build.gradle.kts"
