@@ -30,15 +30,15 @@ jobs:
           fi
           test -n "$archive" && test -f "$archive"
           if [ "$archive" = 'My-note-source.zip' ]; then
-            printf '%s  %s\n' 'b9dfa7f7203c605e19e4903a4c0cd7721d5b1250202894fdf3ae35496287eb20' "$archive" | sha256sum --check --strict
+            printf '%s  %s\n' '58c07b35151c9cb7e1a141b3c7b16738e2e0b9cd7711afc51c35716a9c48b950' "$archive" | sha256sum --check --strict
           fi
           project="$RUNNER_TEMP/my-note-source"
           mkdir -p "$project"
           unzip -q "$archive" -d "$project"
           test -f "$project/settings.gradle.kts"
-          grep -Ex '[[:space:]]*versionCode[[:space:]]*=[[:space:]]*25[[:space:]]*' "$project/app/build.gradle.kts"
-          grep -Ex '[[:space:]]*versionName[[:space:]]*=[[:space:]]*"2[.]0[.]14"[[:space:]]*' "$project/app/build.gradle.kts"
-          grep -F 'applicationIdSuffix = ".mynote2014"' "$project/app/build.gradle.kts"
+          grep -Ex '[[:space:]]*versionCode[[:space:]]*=[[:space:]]*26[[:space:]]*' "$project/app/build.gradle.kts"
+          grep -Ex '[[:space:]]*versionName[[:space:]]*=[[:space:]]*"2[.]0[.]15"[[:space:]]*' "$project/app/build.gradle.kts"
+          grep -F 'applicationIdSuffix = ".mynote2015"' "$project/app/build.gradle.kts"
           test -f "$project/app/src/main/java/io/github/notepage/WordExport.kt"
           echo "NOTEPAGE_PROJECT=$project" >> "$GITHUB_ENV"
       - name: Install Android SDK 35
@@ -75,7 +75,7 @@ jobs:
           package_info=$("$aapt" dump badging "$apk" | sed -n '/^package: /p')
           printf '%s\n' "$package_info"
           case "$package_info" in
-            *"name='io.github.notepage.mynote2014' versionCode='25' versionName='2.0.14'"*) ;;
+            *"name='io.github.notepage.mynote2015' versionCode='26' versionName='2.0.15'"*) ;;
             *) echo 'Unexpected APK package/version. Nothing will be uploaded.' >&2; exit 1 ;;
           esac
           mkdir -p verified-apk
